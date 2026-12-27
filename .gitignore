@@ -1,0 +1,23 @@
+# build output
+/build/
+/*.apk
+/*.idsig
+
+# downloaded dependencies
+/dl/
+/libs/
+/sdk/
+/assets/*.zip
+
+# signing material (keep private)
+/keystore.jks
+/keystore.properties
+*.jks
+*.keystore
+
+# python / editor
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+*.iml
