@@ -4,13 +4,14 @@ cd "$(dirname "$0")"
 
 SDK_JAR="sdk/android-34-ext12/android.jar"
 R8="dl/r8.jar"
-OUT="CaptionLite-0.1.apk"
+VERSION="0.2.0"
+OUT="CaptionLite-${VERSION}.apk"
 
 need_setup=0
 for f in "$SDK_JAR" "$R8" \
   libs/vosk/classes.jar libs/vosk/jni/arm64-v8a/libvosk.so \
   libs/jna/classes.jar libs/jna/jni/arm64-v8a/libjnidispatch.so \
-  dl/model-cn.zip dl/model-en.zip; do
+  dl/model-cn.zip dl/model-en.zip dl/model-ja.zip; do
   [ -f "$f" ] || need_setup=1
 done
 if [ "$need_setup" = 1 ]; then
@@ -36,7 +37,7 @@ java -Xmx3g -cp "$R8" com.android.tools.r8.D8 --release --min-api 24 \
   --classpath libs/vosk/classes.jar --classpath libs/jna/classes.jar \
   --output build/dex @build/classlist.txt
 
-cp dl/model-cn.zip dl/model-en.zip assets/
+cp dl/model-cn.zip dl/model-en.zip dl/model-ja.zip assets/
 aapt package -f -M AndroidManifest.xml -S res -A assets \
   -I "$SDK_JAR" -F build/base.apk -0 zip
 

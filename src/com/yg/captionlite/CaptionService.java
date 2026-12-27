@@ -127,7 +127,7 @@ public class CaptionService extends Service {
         }
 
         lang = intent.getStringExtra(EXTRA_LANG);
-        if (!"en".equals(lang)) lang = "cn";
+        if (!"en".equals(lang) && !"ja".equals(lang)) lang = "cn";
         systemMode = ACTION_START_SYS.equals(action);
         stopRequested = false;
         ending.set(false);
@@ -239,7 +239,10 @@ public class CaptionService extends Service {
         PendingIntent stopPi = PendingIntent.getService(this, 2, stop,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        String dir = "cn".equals(lang) ? "中文 → 英文" : "English → 中文";
+        String dir;
+        if ("ja".equals(lang)) dir = "日本語 → 中文";
+        else if ("en".equals(lang)) dir = "English → 中文";
+        else dir = "中文 → 英文";
         String source = systemMode ? "系统声音" : "麦克风";
 
         Notification.Builder b;
@@ -550,9 +553,12 @@ public class CaptionService extends Service {
         if (ready.exists()) return dir;
 
         deleteRecursively(dir);
-        if (!dir.mkdirs() && !dir.isDirectory()) throw new IOException("无法创建模型目录");
+        if (!dir.mkdirs() && !dir.isDirectory()) throw new IOException("创建模型目录失败");
 
-        String assetName = "cn".equals(language) ? "model-cn.zip" : "model-en.zip";
+        String assetName;
+        if ("ja".equals(language)) assetName = "model-ja.zip";
+        else if ("en".equals(language)) assetName = "model-en.zip";
+        else assetName = "model-cn.zip";
         InputStream asset = getAssets().open(assetName);
         ZipInputStream zin = new ZipInputStream(new BufferedInputStream(asset, 64 * 1024));
         String basePath = dir.getCanonicalPath() + File.separator;
@@ -629,7 +635,8 @@ public class CaptionService extends Service {
     private String cleanText(String s) {
         if (s == null) return "";
         s = s.replaceAll("\\s+", " ").trim();
-        if ("cn".equals(lang)) s = removeSpacesBetweenCjk(s);
+        if ("cn".equals(lang)) s = removeSpacesBetweenCjk(s, false);
+        else if ("ja".equals(lang)) s = removeSpacesBetweenCjk(s, true);
         return s;
     }
 
@@ -637,13 +644,25 @@ public class CaptionService extends Service {
         return (c >= 0x3400 && c <= 0x9FFF) || (c >= 0xF900 && c <= 0xFAFF);
     }
 
-    private static String removeSpacesBetweenCjk(String s) {
+    private static boolean isKana(char c) {
+        return (c >= 0x3040 && c <= 0x30FF) || (c >= 0x31F0 && c <= 0x31FF) || c == 0x30FC;
+    }
+
+    private static boolean isJapaneseChar(char c) {
+        return isCjk(c) || isKana(c) || c == 0x3005;
+    }
+
+    private static String removeSpacesBetweenCjk(String s, boolean japanese) {
         StringBuilder sb = new StringBuilder(s.length());
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
-            if (c == ' ' && sb.length() > 0 && i + 1 < s.length()
-                    && isCjk(sb.charAt(sb.length() - 1)) && isCjk(s.charAt(i + 1))) {
-                continue;
+            if (c == ' ' && sb.length() > 0 && i + 1 < s.length()) {
+                char prev = sb.charAt(sb.length() - 1);
+                char next = s.charAt(i + 1);
+                boolean bothNative = japanese
+                        ? (isJapaneseChar(prev) && isJapaneseChar(next))
+                        : (isCjk(prev) && isCjk(next));
+                if (bothNative) continue;
             }
             sb.append(c);
         }
@@ -679,6 +698,12 @@ public class CaptionService extends Service {
         return out;
     }
 
+    private String translationPair() {
+        if ("ja".equals(lang)) return "ja|zh-TW";
+        if ("en".equals(lang)) return "en|zh-CN";
+        return "zh-CN|en";
+    }
+
     private void submitTranslation(final String text) {
         if (text == null || text.trim().isEmpty() || stopRequested) return;
         latestTranslationText.set(text);
@@ -698,7 +723,7 @@ public class CaptionService extends Service {
 
                             String translated;
                             try {
-                                translated = Translator.translate(current, "cn".equals(lang));
+                                translated = Translator.translate(current, translationPair());
                             } catch (Throwable t) {
                                 Log.w(TAG, "translate failed: " + t);
                                 translated = null;

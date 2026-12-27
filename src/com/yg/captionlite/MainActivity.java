@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     private RadioGroup modeGroup;
     private RadioButton rbCnEn;
     private RadioButton rbEnCn;
+    private RadioButton rbJaCn;
     private TextView statusView;
     private TextView overlayStateView;
 
@@ -122,8 +123,12 @@ public class MainActivity extends Activity {
         rbEnCn = new RadioButton(this);
         rbEnCn.setId(View.generateViewId());
         rbEnCn.setText("English speech → 中文");
+        rbJaCn = new RadioButton(this);
+        rbJaCn.setId(View.generateViewId());
+        rbJaCn.setText("日本語 → 中文（简体）");
         modeGroup.addView(rbCnEn);
         modeGroup.addView(rbEnCn);
+        modeGroup.addView(rbJaCn);
         modeGroup.check(rbCnEn.getId());
         root.addView(modeGroup);
 
@@ -178,7 +183,7 @@ public class MainActivity extends Activity {
                 + "2. 选择声音来源和语言，点「开始字幕」。\n"
                 + "3. 系统声音模式会弹出录屏授权；允许后即可开始。\n\n"
                 + "说明\n"
-                + "· 识别使用本机离线 Vosk 模型，首次启动会解压模型，稍等几秒。\n"
+                + "· 识别使用本机离线 Vosk 模型（中 / 英 / 日），首次启动会解压模型，稍等几秒。\n"
                 + "· 译文由 MyMemory 免费接口提供，需联网；每日有免费额度。\n"
                 + "· 听不到声音时请调高媒体音量，或切回麦克风模式。");
         note.setTextSize(13);
@@ -254,7 +259,9 @@ public class MainActivity extends Activity {
 
     private void proceedStart() {
         int checked = modeGroup.getCheckedRadioButtonId();
-        pendingLang = (checked == rbEnCn.getId()) ? "en" : "cn";
+        if (checked == rbEnCn.getId()) pendingLang = "en";
+        else if (checked == rbJaCn.getId()) pendingLang = "ja";
+        else pendingLang = "cn";
         pendingSystem = (sourceGroup.getCheckedRadioButtonId() == rbSystem.getId());
 
         if (pendingSystem && Build.VERSION.SDK_INT < 29) {

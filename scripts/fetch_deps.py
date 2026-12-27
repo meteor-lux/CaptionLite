@@ -6,7 +6,7 @@ The files are intentionally not committed to Git:
   - R8/D8 (dex compiler)
   - Vosk Android AAR (Java classes + arm64 native lib)
   - JNA Android AAR (Java classes + arm64 native lib)
-  - Vosk small Chinese/English models (bundled into the APK at build time)
+  - Vosk small Chinese/English/Japanese models (bundled into the APK at build time)
 """
 import os
 import shutil
@@ -32,6 +32,7 @@ JNA_AAR = "https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.13.0/jna-5.13.0
 R8_JAR = "https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.3.37/r8-8.3.37.jar"
 MODEL_CN = "https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip"
 MODEL_EN = "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip"
+MODEL_JA = "https://alphacephei.com/vosk/models/vosk-model-small-ja-0.22.zip"
 
 
 def log(msg):
@@ -173,11 +174,12 @@ def main():
 
     fetch(MODEL_CN, "dl/model-cn.zip", 43898754, force)
     fetch(MODEL_EN, "dl/model-en.zip", 41205931, force)
+    fetch(MODEL_JA, "dl/model-ja.zip", 49704573, force)
 
     for p in ["sdk/android-34-ext12/android.jar", "dl/r8.jar",
               "libs/vosk/classes.jar", "libs/vosk/jni/arm64-v8a/libvosk.so",
               "libs/jna/classes.jar", "libs/jna/jni/arm64-v8a/libjnidispatch.so",
-              "dl/model-cn.zip", "dl/model-en.zip"]:
+              "dl/model-cn.zip", "dl/model-en.zip", "dl/model-ja.zip"]:
         if not os.path.exists(p) or os.path.getsize(p) == 0:
             raise SystemExit(f"missing dependency after fetch: {p}")
     log("\nAll build dependencies are ready. Run ./build.sh")
