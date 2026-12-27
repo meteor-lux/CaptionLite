@@ -29,6 +29,8 @@
 
 - 最新 APK：<https://github.com/meteor-lux/CaptionLite/releases>
 - v0.1.0：<https://github.com/meteor-lux/CaptionLite/releases/tag/v0.1.0>
+- 直接下载 APK：<https://github.com/meteor-lux/CaptionLite/releases/download/v0.1.0/CaptionLite-0.1.apk>
+- 校验文件：<https://github.com/meteor-lux/CaptionLite/releases/download/v0.1.0/CaptionLite-0.1.apk.sha256>
 
 v0.1.0 APK SHA-256：`9c40cba7fe36a0ec37424dfb104066ac6836f1f527ba7ffd09cc9198b8412fbe`
 
